@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Employee — EgyCinema</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+
+<body>
+
+<div id="header-slot"></div>
+
+<main style="flex:1">
+
+  <section class="cinemas-section">
+    <div class="container">
+
+      <!-- FORM -->
+      <div class="auth-card scale-in">
+
+        <h1>Apply as Employee</h1>
+        <p class="sub">Join your favorite cinema team.</p>
+
+        <form id="employeeForm">
+
+          <div class="field">
+            <label>Your Name</label>
+            <input type="text" id="name" required />
+          </div>
+
+          <div class="field">
+            <label>Choose Cinema</label>
+            <select id="cinema" style="
+                    height: 100px;
+                    background: #15090a;
+                    color: white;
+                    margin-bottom: 10px;
+                    padding: 20px;
+                    border-radius: .55rem;
+                  "></select>
+          </div>
+
+          <button type="submit" class="btn btn-hero btn-lg" style="width:100%">
+            Apply
+          </button>
+
+        </form>
+
+      </div>
+
+      <!-- TOGGLE -->
+      <div style="text-align:center; margin-top:20px;">
+        <button id="toggleBtn" class="btn btn-hero">
+          Show Requests
+        </button>
+      </div>
+
+      <!-- LIST -->
+      <div id="requestsList" class="movie-grid"></div>
+
+    </div>
+  </section>
+
+</main>
+
+<div id="footer-slot"></div>
+
+<script src="js/common.js"></script>
+
+<script>
+  mountChrome();
+
+  // =========================
+  // SAFE USER CHECK (FIXED)
+  // =========================
+  let user = null;
+
+  try {
+    user = JSON.parse(localStorage.getItem("user"));
+  } catch (e) {
+    user = null;
+  }
+
+  window.addEventListener("load", () => {
+    if (!user || !user.email) {
+      window.location.href = "login.html";
+    }
+  });
+
+  const userKey = `employeeRequests_${user?.email}`;
+
+  // =========================
+  // CINEMAS
+  // =========================
+  const CINEMAS = [
+    { id:"vox", name:"VOX Cinemas — Mall of Egypt" },
+    { id:"imax", name:"IMAX — Citystars" },
+    { id:"renaissance", name:"Renaissance — Nile City" },
+    { id:"zawya", name:"Zawya — Downtown" }
+  ];
+
+  const form = document.getElementById("employeeForm");
+  const list = document.getElementById("requestsList");
+  const toggleBtn = document.getElementById("toggleBtn");
+  const cinemaSelect = document.getElementById("cinema");
+
+  let isVisible = false;
+
+  // load cinemas
+  cinemaSelect.innerHTML = CINEMAS.map(c =>
+    `<option value="${c.name}">${c.name}</option>`
+  ).join('');
+
+  // render
+  function render() {
+    const data = JSON.parse(localStorage.getItem(userKey)) || [];
+
+    list.innerHTML = data.length
+      ? data.map(r => `
+          <div class="movie-card movie-card-grid scale-in" style="padding:15px">
+            <h3>${r.name}</h3>
+            <p>Applied to: ${r.cinema}</p>
+            <span class="rating">${r.status}</span>
+          </div>
+        `).join('')
+      : `<p style="text-align:center; opacity:0.6;">No requests yet</p>`;
+  }
+
+  // toggle
+  toggleBtn.addEventListener("click", () => {
+    isVisible = !isVisible;
+
+    if (isVisible) {
+      render();
+      toggleBtn.innerText = "Hide Requests";
+    } else {
+      list.innerHTML = "";
+      toggleBtn.innerText = "Show Requests";
+    }
+  });
+
+  // save
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+
+    const name = document.getElementById("name").value;
+    const cinema = document.getElementById("cinema").value;
+
+    const request = {
+      name,
+      cinema,
+      status: "Pending"
+    };
+
+    let existing = JSON.parse(localStorage.getItem(userKey)) || [];
+    existing.push(request);
+
+    localStorage.setItem(userKey, JSON.stringify(existing));
+
+    form.reset();
+
+    if (isVisible) render();
+  });
+
+</script>
+
+</body>
+</html>
